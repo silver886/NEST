@@ -631,22 +631,37 @@ mod windows_app {
     }
 
     #[cfg(feature = "notifications")]
-    fn notify_download_finished(window_id: WindowId, path: Option<&PathBuf>, success: bool) {
+    fn notify_download(window_id: WindowId, path: Option<&PathBuf>, success: Option<bool>) {
         if !APP_NOTIFICATIONS {
             return;
         }
         #[cfg(not(feature = "use-favicon"))]
         let _ = window_id;
 
-        let (title, body, download_path) = if success {
-            (
-                "Download completed",
-                path.map(|path| format!("Saved to {}", path.display()))
-                    .unwrap_or_else(|| "Download completed".to_string()),
-                path.map(PathBuf::as_path),
-            )
-        } else {
-            ("Download failed", "Download failed".to_string(), None)
+        let (title, body, download_path) = match success {
+            Some(true) => {
+                (
+                    "Download completed",
+                    path.map(|path| format!("Saved to {}", path.display()))
+                        .unwrap_or_else(|| "Download completed".to_string()),
+                    path.map(PathBuf::as_path),
+                )
+            }
+            Some(false) => {
+                (
+                    "Download failed",
+                    "Download failed".to_string(),
+                    None,
+                )
+            }
+            None => {
+                (
+                    "Download started",
+                    path.map(|path| format!("Saving to {}", path.display()))
+                        .unwrap_or_else(|| "Download started".to_string()),
+                    None,
+                )
+            }
         };
         #[cfg(feature = "use-favicon")]
         let icon_path = notification_icon_path(window_id);
@@ -857,9 +872,12 @@ mod windows_app {
         {
             if APP_NOTIFICATIONS {
                 webview_builder = webview_builder
-                    .with_download_started_handler(|_, _| true)
+                    .with_download_started_handler(move |_, path| {
+                        notify_download(window_id, Some(path), None);
+                        true
+                    })
                     .with_download_completed_handler(move |_, path, success| {
-                        notify_download_finished(window_id, path.as_ref(), success);
+                        notify_download(window_id, path.as_ref(), Some(success));
                     });
             }
         }
