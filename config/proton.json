@@ -1,7 +1,7 @@
 {
   "app": {
     "identifier": "me.proton",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "title": "Proton",
     "icon": "icon/proton/png/proton.png",
     "url": {
@@ -17,7 +17,9 @@
       "sheets": "https://sheets.proton.me/",
       "wallet": "https://wallet.proton.me/",
       "lumo": "https://lumo.proton.me/",
-      "meet": "https://meet.proton.me/"
+      "meet": "https://meet.proton.me/",
+      "new-calendar": "https://new-calendar.proton.me/",
+      "translate": "https://translate.proton.me/"
     },
     "use_favicon": true,
     "tray_icon": true,
